@@ -94,7 +94,7 @@ No incluimos los archivos del proyecto de TIA Portal: parten del proyecto base d
 
 ## Equipo
 
-Juan Esteban ([@Juaano28](https://github.com/Juaano28)), Nicolás y Joshua ([@josh0827](https://github.com/josh0827)), estudiantes de Ingeniería Electrónica de la Universidad Nacional de Colombia, sede Manizales.
+Juan Esteban ([@Juaano28](https://github.com/Juaano28)), Nicolás ([@NicoCasPer](https://github.com/NicoCasPer)) y Joshua ([@josh0827](https://github.com/josh0827)), estudiantes de Ingeniería Electrónica de la Universidad Nacional de Colombia, sede Manizales.
 
 ## In English
 

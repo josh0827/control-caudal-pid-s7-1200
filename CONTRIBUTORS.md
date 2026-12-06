@@ -5,5 +5,5 @@ Proyecto final de Automatización Industrial, hecho en equipo: diseño, programa
 | Integrante | GitHub |
 |---|---|
 | Juan Esteban López | [@Juaano28](https://github.com/Juaano28) |
-| Nicolás | |
+| Nicolás Castaño Pérez | [@NicoCasPer](https://github.com/NicoCasPer) |
 | Joshua | [@josh0827](https://github.com/josh0827) |
