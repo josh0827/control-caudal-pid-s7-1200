@@ -1,0 +1,21 @@
+variable_hmi,variable_plc,tipo,ciclo,rango,uso
+pid_data_habilitar_ft01+m1,PID_Data.Habilitar_FT01+M1,Bool,1 s,,Botón Activar control de Flujo y visibilidad del estado
+pid_data_setpoint_ft01,PID_Data.Setpoint_FT01,Real,1 s,8 a 27,Campo de consigna y botones de escalón
+pid_ft01_state,PID_FT01.State,Int,500 ms,,Estado del PID con la lista TL_EstadoPID
+pid_ft01_error,PID_FT01.Error,Bool,500 ms,,Aviso Error en el PID
+pid_ft01_gain,PID_FT01.Retain.CtrlParams.Gain,Real,1 s,,Ganancia en Flujo ajustes
+pid_ft01_ti,PID_FT01.Retain.CtrlParams.Ti,Real,1 s,,Tiempo de integración en Flujo ajustes
+t2_alto,T2_alto (%M10.1),Bool,500 ms,,Fase de T2 con la lista TL_Fase
+t3_alto,T3_alto (%M10.2),Bool,500 ms,,Fase de T3 con la lista TL_Fase
+perturbacion_ft01,perturbacion_FT01 (%M10.0),Bool,500 ms,,Botón Perturbación V3
+q_bomba_m1,On_Bomba_M1 (%Q0.0),Bool,500 ms,,Estado real de la bomba y visibilidad de la frecuencia
+val_v2,Val_V2 (%Q0.5),Bool,1 s,,Elipse de V2
+val_v3_in_t1,Val_V3_In_T1 (%Q0.6),Bool,1 s,,Elipse de V3
+valv_v5_in_t2,Valv_V5_IN_T2 (%Q0.7),Bool,1 s,,Elipse de V5
+val_v7_in_t3,Val_V7_IN_T3 (%Q1.0),Bool,1 s,,Elipse de V7
+val_v8_t2_t3,Val_V8_T2_T3 (%Q1.1),Bool,1 s,,Elipse de V8
+val_v10_out_t2_in_t1,Val_V10_OUT_T2_IN_T1 (%Q8.0),Bool,1 s,,Elipse de V10
+val_v12_out_t3_in_t1,Val_V12_OUT_T3_IN_T1 (%Q8.1),Bool,1 s,,Elipse de V12
+val_v13_out_t2,Val_V13_OUT_T2 (%Q8.2),Bool,1 s,,Elipse de V13
+val_v14_out_t3,Val_V14_OUT_T3 (%Q8.3),Bool,1 s,,Elipse de V14
+valv_v1_out_t1,Valv_V1_Out_T1 (%Q0.4),Bool,1 s,,Elipse de V1

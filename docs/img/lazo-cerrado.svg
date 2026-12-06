@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 380" role="img" aria-label="Diagrama de bloques del lazo cerrado de caudal: consigna, comparador, PID_Compact, conversión a hercios, variador V20 y bomba M1, tuberías y tanques, y realimentación con el caudalímetro FT01. V3 entra como perturbación." font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1b2430"/></marker>
+    <marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b76e00"/></marker>
+  </defs>
+  <rect width="1300" height="380" fill="#ffffff"/>
+  <g fill="none" stroke="#1b2430" stroke-width="2">
+    <path d="M110 185 H158" marker-end="url(#a)"/>
+    <circle cx="180" cy="185" r="22"/>
+    <path d="M202 185 H298" marker-end="url(#a)"/>
+    <rect x="300" y="145" width="160" height="80" rx="10" fill="#e8f0f8"/>
+    <path d="M460 185 H558" marker-end="url(#a)"/>
+    <rect x="560" y="145" width="100" height="80" rx="10"/>
+    <path d="M660 185 H758" marker-end="url(#a)"/>
+    <rect x="760" y="145" width="170" height="80" rx="10"/>
+    <path d="M930 185 H1028" marker-end="url(#a)"/>
+    <rect x="1030" y="145" width="140" height="80" rx="10"/>
+    <path d="M1170 185 H1285" marker-end="url(#a)"/>
+    <path d="M1230 185 V310 H882" marker-end="url(#a)"/>
+    <rect x="720" y="272" width="160" height="76" rx="10"/>
+    <path d="M720 310 H180 V209" marker-end="url(#a)"/>
+  </g>
+  <g fill="#1b2430">
+    <text x="20" y="150" font-size="15" font-weight="700">Consigna r</text>
+    <text x="20" y="171" font-size="13">8 a 27 L/min</text>
+    <text x="180" y="191" text-anchor="middle" font-size="18">Σ</text>
+    <text x="149" y="176" font-size="15">+</text>
+    <text x="188" y="226" font-size="18">−</text>
+    <text x="250" y="170" text-anchor="middle" font-size="13" fill="#1d5a92" font-weight="600">error e</text>
+    <text x="380" y="182" text-anchor="middle" font-size="17" font-weight="700">PID_Compact</text>
+    <text x="380" y="203" text-anchor="middle" font-size="13">PI · OB30 cada 100 ms</text>
+    <text x="509" y="170" text-anchor="middle" font-size="13" fill="#1d5a92" font-weight="600">u: 25 a 83 %</text>
+    <text x="610" y="182" text-anchor="middle" font-size="17" font-weight="700">× 0,6</text>
+    <text x="610" y="203" text-anchor="middle" font-size="13">% a Hz</text>
+    <text x="709" y="170" text-anchor="middle" font-size="13" fill="#1d5a92" font-weight="600">15 a 50 Hz</text>
+    <text x="845" y="182" text-anchor="middle" font-size="17" font-weight="700">Variador V20</text>
+    <text x="845" y="203" text-anchor="middle" font-size="13">rampa 10 s · bomba M1</text>
+    <text x="979" y="170" text-anchor="middle" font-size="13" fill="#1d5a92" font-weight="600">velocidad</text>
+    <text x="1100" y="182" text-anchor="middle" font-size="17" font-weight="700">Tuberías</text>
+    <text x="1100" y="203" text-anchor="middle" font-size="13">válvulas y tanques</text>
+    <text x="1285" y="150" text-anchor="end" font-size="15" font-weight="700">Caudal q</text>
+    <text x="1285" y="171" text-anchor="end" font-size="13">L/min</text>
+    <text x="800" y="306" text-anchor="middle" font-size="17" font-weight="700">FT01</text>
+    <text x="800" y="327" text-anchor="middle" font-size="13">caudalímetro, 0 a 47 L/min</text>
+    <text x="450" y="298" text-anchor="middle" font-size="13" fill="#1d5a92" font-weight="600">medida y, realimentada</text>
+  </g>
+  <g>
+    <rect x="1025" y="25" width="150" height="50" rx="10" fill="#fff7ea" stroke="#b76e00" stroke-width="2"/>
+    <text x="1100" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#b76e00">V3 abre</text>
+    <path d="M1100 75 V143" fill="none" stroke="#b76e00" stroke-width="2.5" marker-end="url(#w)"/>
+    <text x="1110" y="112" font-size="13" fill="#b76e00">perturbación d</text>
+  </g>
+</svg>

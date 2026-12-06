@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de caudal FT01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y seguro, como una demostración en el laboratorio; poco texto, todo se ve funcionando.
+   IDEA: la página se comporta como el panel TP1500: las pantallas son réplicas vivas de la planta simulada.
+   PICTURE: la planta en marcha (agua por los tubos, válvulas verde/rojo) y el lazo cerrado con valores en vivo.
+   COLOUR and TYPE: azul agua del proceso como campo dominante, gris acero del panel, verde/rojo solo para estado; Barlow Semi Condensed + IBM Plex Sans.
+   LAYOUT: una banda por pantalla, barra fija con secciones y mandos del lazo; flechas del teclado para avanzar. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1318);--bg2:light-dark(#eef3f8,#141c24);--ink:light-dark(#121820,#e7edf3);--mut:light-dark(#4e5966,#9aa7b4);
+--line:light-dark(#d3dbe4,#26323e);--water:light-dark(#1d5a92,#5d9ad3);--sig:light-dark(#1d5a92,#6fb0ee);--warn:light-dark(#b76e00,#f0b047);--card:light-dark(#ffffff,#18212b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",system-ui,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+.hero{background:#174f82;color:#fff;padding-bottom:28px}
+.hero p{color:#dce9f5}.hero .team{font:600 18px "Barlow Semi Condensed",sans-serif;color:#fff}
+.alt{background:var(--bg2)}
+.lead{color:var(--mut);font-size:17px}
+.bar{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.nav{display:flex;gap:4px;overflow-x:auto;flex-wrap:nowrap}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 15px "Barlow Semi Condensed",sans-serif;padding:8px 10px;border-radius:8px}
+.nav a:hover,.nav a.on{background:var(--bg2);color:var(--water)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+button.pert[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#111}
+button:focus-visible,a:focus-visible,[data-act]:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.read{font:500 15px "IBM Plex Sans",sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.read b{color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:center}
+.scr{background:#1c2229;border-radius:14px;padding:clamp(6px,1vw,12px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.scr svg,.plant svg,.loop svg{display:block;width:100%;height:auto}
+.plant{border-radius:14px;overflow:hidden;background:#b6b6b6}
+dl{margin:0;display:grid;gap:10px}dt{font:700 18px "Barlow Semi Condensed",sans-serif}dd{margin:0;color:var(--mut)}
+.hero dt{color:#fff}.hero dd{color:#cfe0f0}
+figure{margin:0}figcaption{color:var(--mut);font-size:15px;margin-top:10px}
+.loop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(10px,2vw,24px);color:var(--ink)}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.steps3 b{display:block;font:700 20px "Barlow Semi Condensed",sans-serif;color:var(--water)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:14px;color:var(--mut)}
+.safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;margin:0;padding:0;list-style:none}
+.safe li{border-top:2px solid var(--water);padding-top:8px}.safe b{display:block;font:700 18px "Barlow Semi Condensed",sans-serif}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font:700 clamp(40px,6vw,64px)/1 "Barlow Semi Condensed",sans-serif;color:var(--water)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+@keyframes run{to{stroke-dashoffset:-44}}
+.fl{display:none;stroke-dasharray:10 12;animation:run 1s linear infinite}.fl.on{display:inline}
+.dash{stroke-dasharray:7 8}.live .dash{animation:run 1.4s linear infinite}
+[data-act]{cursor:pointer}
+@media(max-width:900px){.bar{position:static}.two{grid-template-columns:1fr}.steps3{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fl,.live .dash{animation:none}}
+</style>
+</head>
+<body>
+<header class="band hero" id="planta">
+  <div class="wrap">
+    <p class="team">Automatización Industrial · Universidad Nacional, sede Manizales · Juan Esteban, Nicolás y Joshua</p>
+    <h1>Control de caudal con PID en la planta de tanques</h1>
+    <p>El PLC mantiene el caudal FT01 en la consigna moviendo la velocidad de la bomba, mientras T2 y T3 se llenan y se vacían solos.</p>
+    <p><a href="https://github.com/josh0827/control-caudal-pid-s7-1200" style="color:#fff;font-weight:600">Código, lógica del PLC y documentación en GitHub</a> · demo simulada: los botones de la barra mueven la planta.</p>
+    <div class="two">
+      <div class="plant" id="vPlanta"></div>
+      <dl>
+        <div><dt>PLC S7-1200, CPU 1214C</dt><dd>Lee los sensores, ejecuta el PID cada 100 ms y mueve bomba y válvulas.</dd></div>
+        <div><dt>Variador V20 y bomba M1</dt><dd>El actuador del lazo: recibe de 15 a 50 Hz por una salida analógica.</dd></div>
+        <div><dt>Caudalímetro FT01</dt><dd>El sensor del lazo, en la subida: de 0 a 47 L/min.</dd></div>
+        <div><dt>PT02 y LT03</dt><dd>Nivel de T2 por presión y de T3 por ultrasonido.</dd></div>
+        <div><dt>Válvulas</dt><dd>V3, V5, V7, V10 y V12 son normalmente abiertas: se cierran con la salida en 1.</dd></div>
+        <div><dt>Panel TP1500 Comfort</dt><dd>Conectado por PROFINET; sus pantallas están más abajo.</dd></div>
+      </dl>
+    </div>
+  </div>
+</header>
+
+<div class="bar" role="region" aria-label="Secciones y mandos del lazo">
+  <nav class="nav" aria-label="Secciones">
+    <a href="#planta">Planta</a><a href="#lazo">Lazo cerrado</a><a href="#flujo">Flujo</a><a href="#ajustes">Ajustes</a><a href="#metricas">Métricas</a><a href="#avisos">Avisos</a><a href="#resultados">Resultados</a>
+  </nav>
+  <div class="ctl">
+    <button type="button" data-act="hab" id="cHab" aria-pressed="true">Lazo encendido</button>
+    <button type="button" data-act="sp12" id="c12" aria-pressed="false">12</button>
+    <button type="button" data-act="sp18" id="c18" aria-pressed="true">18</button>
+    <button type="button" data-act="sp24" id="c24" aria-pressed="false">24 L/min</button>
+    <button type="button" class="pert" data-act="pert" id="cPert" aria-pressed="false">Perturbación V3</button>
+    <span class="read" id="rd" aria-live="off"></span>
+  </div>
+</div>
+
+<section class="band" id="lazo">
+  <div class="wrap">
+    <h2>El lazo cerrado: medir, comparar, corregir</h2>
+    <p class="lead">Cambien la consigna o abran V3 desde la barra de arriba y sigan los valores por el lazo.</p>
+    <figure class="loop" id="vLazo"></figure>
+    <div class="steps3">
+      <p><b>Mide</b>FT01 entrega el caudal real; el PLC lo lee cada 100 ms.</p>
+      <p><b>Compara</b>El error es la consigna menos el caudal medido.</p>
+      <p><b>Corrige</b>El PI calcula una salida de 25 a 83 %, que el PLC convierte en 15 a 50 Hz para la bomba.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="flujo">
+  <div class="wrap">
+    <h2>Pantalla Flujo: la planta en vivo</h2>
+    <p class="lead">Cada válvula muestra su estado real: verde abierta, rojo cerrada. A la derecha, el recuadro del lazo. Los botones de la pantalla funcionan.</p>
+    <div class="scr" id="vFlujo"></div>
+    <div class="row"><button type="button" data-act="man" id="cMan" aria-pressed="false">Modo manual</button><span class="note">En manual el PID no se ejecuta y la pantalla lo avisa.</span></div>
+  </div>
+</section>
+
+<section class="band" id="ajustes">
+  <div class="wrap">
+    <h2>Pantalla Flujo ajustes: escalones y parámetros</h2>
+    <p class="lead">Desde aquí se dan los escalones de la prueba. Los límites de nivel se ven pero no se cambian: están fijos en el PLC por seguridad.</p>
+    <div class="scr" id="vAjustes"></div>
+  </div>
+</section>
+
+<section class="band alt" id="metricas">
+  <div class="wrap">
+    <h2>Pantalla Flujo metricas: la respuesta del PID</h2>
+    <p class="lead">Den un escalón con la barra de arriba: el caudal (azul) alcanza la consigna (negra) mientras el variador (violeta) ajusta los hercios.</p>
+    <div class="scr" id="vMetricas"></div>
+  </div>
+</section>
+
+<section class="band" id="avisos">
+  <div class="wrap">
+    <h2>Avisos y seguridad</h2>
+    <p class="lead">Si un tanque se acerca al borde aparece el indicador en todas las pantallas; al tocarlo se abre la lista.</p>
+    <div class="scr" id="vAvisos"></div>
+    <div class="row"><button type="button" data-act="t2hi">Simular T2 en 87 cm</button><button type="button" data-act="t3hi">Simular T3 en 94 cm</button></div>
+    <ul class="safe">
+      <li><b>Arranca siempre llenando</b>Al habilitar el lazo, las fases de T2 y T3 vuelven a llenar.</li>
+      <li><b>La bomba nunca empuja contra todo cerrado</b>Con los dos tanques arriba, V3 se abre y el agua vuelve a T1.</li>
+      <li><b>Salir apaga</b>Regresar al menú apaga el lazo y la perturbación; las válvulas abren y los tanques se vacían a T1.</li>
+      <li><b>Consigna acotada</b>El panel solo acepta de 8 a 27 L/min.</li>
+      <li><b>Límites fijos</b>La histéresis (T2 60/75 cm, T3 75/90 cm) no se cambia desde el panel.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band alt" id="resultados">
+  <div class="wrap">
+    <h2>Lo que medimos</h2>
+    <div class="two">
+      <figure><div class="fig" id="vCar"></div><figcaption>Caudal FT01 según la frecuencia del variador (1 de diciembre). El agua empieza a subir hacia los 9 Hz y la curva se aplana arriba: por eso el PID trabaja entre 15 y 50 Hz.</figcaption></figure>
+      <div class="res">
+        <div><div class="big">18 L/min</div><p>Estable con el variador cerca de 26 Hz.</p></div>
+        <div><div class="big">25,4 L/min</div><p>Con consigna 25, a 36,4 Hz.</p></div>
+        <p class="note">Pruebas del 3 de diciembre en el laboratorio.</p>
+      </div>
+    </div>
+    <h2>Gracias. ¿Preguntas?</h2>
+    <p class="note">Las pantallas son réplicas de las del panel. La planta de esta página se simula con la curva medida de la bomba y los niveles van cuatro veces más rápido que en la realidad.</p>
+  </div>
+</section>
+
+<script>
+{
+const f=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d).replace('.',',');
+const KP=1.4,TI=1.6,ACC=4,DT=0.1;
+const HZ=[0,9,10,15,20,25,30,40,50,60],QQ=[0,0,0.96,6.29,11.07,14.66,18.56,25.08,30.59,33.82];
+const qmap=h=>{if(h<=0)return 0;for(let i=0;i<HZ.length-1;i++)if(h<=HZ[i+1])return QQ[i]+(QQ[i+1]-QQ[i])*(h-HZ[i])/(HZ[i+1]-HZ[i]);return QQ[QQ.length-1]};
+let h0=10,h1=60;for(let i=0;i<40;i++){const m=(h0+h1)/2;(qmap(m)*1.17<18?h0=m:h1=m)}
+const S={hab:true,man:false,pert:false,emerg:false,sp:18,q:18,pv:18,u:h0/0.6,I:h0/0.6,hzc:h0,hzm:h0,L2:52,L3:70,t2a:false,t3a:false,v3f:false,tof:-1e9,tp:0,prev:true,awin:false,al:{}};
+const hist=[];
+/* ---------- dibujo ---------- */
+const TX=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-family="Tahoma,Verdana,sans-serif" font-size="${o.z||17}" font-weight="${o.w||'bold'}" fill="${o.c||'#31344a'}" text-anchor="${o.a||'start'}"${o.k?` data-k="${o.k}"`:''}>${s}</text>`;
+const PIPE=d=>`<path d="${d}" fill="none" stroke="#7d8591" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#cfd4db" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+const FLOW=(d,k)=>`<path class="fl" data-f="${k}" d="${d}" fill="none" stroke="#2f74b5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const body=(x,y,v)=>v?`<polygon points="${x-11},${y-20} ${x},${y} ${x+11},${y-20}" fill="#a5acb6" stroke="#59606a"/><polygon points="${x-11},${y+20} ${x},${y} ${x+11},${y+20}" fill="#a5acb6" stroke="#59606a"/><line x1="${x}" y1="${y}" x2="${x-18}" y2="${y}" stroke="#59606a" stroke-width="3"/><rect x="${x-28}" y="${y-10}" width="10" height="20" rx="2" fill="#bcc2ca" stroke="#59606a"/>`
+ :`<polygon points="${x-20},${y-11} ${x},${y} ${x-20},${y+11}" fill="#a5acb6" stroke="#59606a"/><polygon points="${x+20},${y-11} ${x},${y} ${x+20},${y+11}" fill="#a5acb6" stroke="#59606a"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-18}" stroke="#59606a" stroke-width="3"/><rect x="${x-10}" y="${y-28}" width="20" height="10" rx="2" fill="#bcc2ca" stroke="#59606a"/>`;
+const VAL=(x,y,k,v)=>body(x,y,v)+`<ellipse cx="${x}" cy="${y}" rx="15" ry="8.5" stroke="#222" stroke-width="1.5" data-c="${k}" fill="#00ff00"/>`;
+const PROP=(x,y,v)=>body(x,y,v)+`<circle cx="${x}" cy="${y}" r="7" fill="#d7dbe0" stroke="#59606a" stroke-width="2"/>`;
+const FIELD=(x,y,w,h,k,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.f||'#fff'}" stroke="${o.s||'#555'}" stroke-width="1.5"${o.kb?` data-c="${o.kb}"`:''}/>`+TX(x+w/2,y+h/2+(o.z||17)*0.36,'',{k,a:'middle',z:o.z||17,w:o.w||'normal',c:o.c||'#000'});
+const BAR=(x,y,w,h,k)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#333"/><rect x="${x+1}" y="${y+h}" width="${w-2}" height="0" fill="#2f74b5" data-b="${k}" data-y="${y}" data-h="${h}"/>`;
+const LIM=(x,y,h,w,L,lx)=>{const yy=y+h*(1-L/100);return `<line x1="${x-4}" x2="${x+w+4}" y1="${yy}" y2="${yy}" stroke="#111" stroke-width="1.6" stroke-dasharray="6 5"/>`+TX(lx,yy+4,L+' cm',{z:12,w:'normal',c:'#111'})};
+const BTN=(x,y,w,h,act,label,o={})=>`<g data-act="${act}" role="button" tabindex="0" aria-label="${o.al||label.replace(/<[^>]+>/g,' ')}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${o.f||'#636571'}" stroke="#3b3d47" stroke-width="1.5"${o.kb?` data-c="${o.kb}"`:''}/>${label.split('|').map((s,i,a)=>TX(x+w/2,y+h/2+6-(a.length-1)*10+i*20,s,{a:'middle',z:o.z||17,c:o.c||'#fff',k:o.kt&&i==0?o.kt:''})).join('')}</g>`;
+const tank=(x,w,top,bot,cone)=>{const g=`<linearGradient id="tg${x}" x1="0" x2="1"><stop offset="0" stop-color="#8a93a0"/><stop offset=".45" stop-color="#d0d6de"/><stop offset="1" stop-color="#848d9a"/></linearGradient>`;
+ const shape=cone?`<path d="M${x} ${top} H${x+w} V${cone} L${x+w/2+25} ${bot} H${x+w/2-25} L${x} ${cone} Z" fill="url(#tg${x})" stroke="#5f6772"/>`:`<rect x="${x}" y="${top}" width="${w}" height="${bot-top}" fill="url(#tg${x})" stroke="#5f6772"/>`;
+ return `<defs>${g}</defs>${shape}<ellipse cx="${x+w/2}" cy="${top}" rx="${w/2}" ry="11" fill="#c3c9d1" stroke="#5f6772"/>`};
+const pill=(x,y,s)=>{const w=s.length*7.4+18;return `<rect x="${x}" y="${y-16}" width="${w}" height="22" rx="11" fill="#13314f"/>`+TX(x+9,y,s,{z:13,c:'#fff',w:'normal'})};
+function plant(mode){
+ const H=mode==='hmi';let s=`<svg viewBox="0 0 ${H?1280:960} 800" role="img" aria-label="${H?'Réplica de la pantalla Flujo del panel':'Esquema de la planta de tanques con el agua circulando'}"><rect width="1280" height="800" fill="#b6b6b6"/>`;
+ s+=PIPE('M210 745 H138')+PIPE('M110 707 V80 H790')+PIPE('M110 260 H165 V390 H110')+PIPE('M240 80 V570')+PIPE('M590 80 V262')+PIPE('M790 80 V262')+PIPE('M590 545 V770 H420')+PIPE('M790 545 V770 H590')+PIPE('M470 640 H920');
+ s+=tank(210,210,570,785)+tank(520,140,270,545)+tank(720,140,270,545,470);
+ s+=BAR(295,590,40,185,'b1')+BAR(570,285,40,245,'b2')+BAR(770,285,40,245,'b3');
+ s+=LIM(570,285,245,40,75,615)+LIM(570,285,245,40,60,615)+LIM(770,285,245,40,90,815)+LIM(770,285,245,40,75,815);
+ if(!H)s+=FLOW('M210 745 H138','suc')+FLOW('M110 707 V80 H240','riser')+FLOW('M240 80 H590','head')+FLOW('M240 80 V570','v3')+FLOW('M590 80 V262','t2')+FLOW('M590 80 H790 V262','t3')+FLOW('M590 545 V770 H420','d2')+FLOW('M790 545 V770 H590','d3');
+ s+=`<circle cx="110" cy="735" r="28" fill="#aab1bb" stroke="#555"/><polygon points="98,752 98,718 128,735" fill="#e8ebef" stroke="#555"/><ellipse cx="110" cy="782" rx="15" ry="8.5" stroke="#222" stroke-width="1.5" data-c="M1" fill="#ff0000"/>`+(H?TX(58,742,'M1',{a:'end'}):'');
+ s+=`<rect x="90" y="122" width="40" height="34" rx="4" fill="#b9c0c9" stroke="#555"/><rect x="96" y="128" width="28" height="12" fill="#7fd0ff" stroke="#333"/><rect x="100" y="314" width="20" height="48" fill="#cfeff7" stroke="#555"/>`+TX(82,146,'FT01',{a:'end'});
+ s+=VAL(165,325,'V2',1)+TX(186,331,'V2')+VAL(240,160,'V3',1)+TX(262,166,'V3')+PROP(590,118,1)+TX(612,124,'V4')+VAL(590,190,'V5',1)+TX(612,196,'V5')+PROP(790,118,1)+TX(812,124,'V6')+VAL(790,190,'V7',1)+TX(812,196,'V7');
+ s+=PROP(590,598,1)+TX(566,604,'V9',{a:'end'})+VAL(590,700,'V10',1)+TX(566,706,'V10',{a:'end'})+PROP(790,598,1)+TX(814,604,'V11')+VAL(790,700,'V12',1)+TX(814,706,'V12');
+ s+=VAL(505,640,'V13',0)+TX(505,668,'V13',{a:'middle'})+VAL(690,640,'V8',0)+TX(690,668,'V8',{a:'middle'})+VAL(890,640,'V14',0)+TX(890,668,'V14',{a:'middle'});
+ s+=TX(372,745,'T1',{z:32})+TX(645,430,'T2',{z:32,a:'middle'})+TX(845,430,'T3',{z:32,a:'middle'});
+ s+=FIELD(425,370,88,28,'lv2',{z:15})+FIELD(868,370,88,28,'lv3',{z:15})+FIELD(220,600,66,26,'lv1',{z:14});
+ if(H){
+  [['V4','a4',150],['V6','a6',195],['V9','a9',240],['V11','a11',285]].forEach(([n,k,y])=>{s+=TX(320,y,n,{a:'end'})+FIELD(326,y-21,44,28,k,{z:16})+TX(378,y,'%')});
+  s+=`<g data-v="run">${FIELD(425,302,88,26,'ph2',{f:'#99ccff',s:'#000080',c:'#000080',z:14})}${FIELD(868,302,88,26,'ph3',{f:'#99ccff',s:'#000080',c:'#000080',z:14})}</g>`;
+  s+=TX(469,348,'Límites 60/75',{a:'middle',z:13,w:'normal',c:'#505050'})+TX(912,348,'Límites 75/90',{a:'middle',z:13,w:'normal',c:'#505050'});
+  s+=TX(1125,26,'LAZO FT01',{a:'middle',z:20})+`<rect x="985" y="36" width="283" height="430" fill="#fff" stroke="#808080" stroke-width="1.5"/>`;
+  s+=TX(1010,70,'Caudal FT01',{z:18,c:'#505050'})+TX(1126,118,'',{k:'ft',a:'middle',z:38,c:'#000'});
+  s+=TX(1000,162,'Consigna (8-27)',{z:17,c:'#000'})+FIELD(1150,143,110,28,'spf',{z:15,kb:'spB'});
+  s+=TX(1000,208,'Frecuencia',{z:17,c:'#000'})+`<g data-v="pump">${FIELD(1150,189,110,28,'hzf',{z:15})}</g>`;
+  s+=TX(1000,254,'Estado PID',{z:17,c:'#000'})+`<g data-v="run">${FIELD(1120,235,140,28,'st',{f:'#ccffff',s:'#808080',z:15})}</g><g data-v="off">${TX(1190,255,'Lazo apagado',{a:'middle',z:17,c:'#000'})}</g>`;
+  s+=BTN(995,290,128,52,'hab','Activar control|de Flujo',{kb:'bHab',f:'#ff0000',z:16})+BTN(1131,290,128,52,'pert','Perturbación|V3',{kb:'bPert',f:'#cccccc',c:'#000',z:16});
+  s+=`<g data-v="man"><rect x="995" y="360" width="264" height="34" fill="#ffff99" stroke="#000"/>${TX(1127,383,'MODO MANUAL',{a:'middle',z:18,c:'#000'})}</g>`;
+  s+=BTN(985,560,135,46,'go-metricas','Métricas')+BTN(1133,560,135,46,'go-ajustes','Ajustes')+BTN(985,616,283,46,'off','Regresar al menú')+BTN(985,690,135,60,'emerg','Paro de|emergencia',{kb:'bEm',f:'#ff6600',z:15})+BTN(1133,690,135,60,'reset','Reset paro de|emergencia',{z:14});
+  s+=ALM(1230,4)+AWIN(40,560);
+ }else{
+  s+=pill(130,52,'Caudalímetro FT01')+pill(6,698,'M1 + V20')+pill(252,430,'V3: retorno a T1')+pill(819,250,'LT03 ultrasonido')+pill(408,500,'PT02 presión')+pill(430,752,'desagües a T1');
+ }
+ return s+'</svg>';
+}
+const ALM=(x,y)=>`<g data-v="alm" data-act="awin" role="button" tabindex="0" aria-label="Indicador de avisos"><rect x="${x}" y="${y}" width="38" height="48" fill="#fff" stroke="#333"/><polygon points="${x+19},${y+5} ${x+35},${y+31} ${x+3},${y+31}" fill="#ffd400" stroke="#111" stroke-width="2"/>${TX(x+19,y+28,'!',{a:'middle',z:17,c:'#111'})}<rect x="${x+1}" y="${y+34}" width="36" height="13" fill="#333"/>${TX(x+19,y+45,'',{k:'acount',a:'middle',z:12,c:'#fff'})}</g>`;
+const AWIN=(x,y,always)=>`<g ${always?'':'data-v="awin" '}><rect x="${x}" y="${y}" width="${1200-(x-40)}" height="${always?250:220}" fill="#d6d6d6" stroke="#222" stroke-width="2"/><rect x="${x}" y="${y}" width="${1200-(x-40)}" height="26" fill="#14203a"/>${TX(x+8,y+19,'Ventana de avisos',{z:15,c:'#fff',w:'normal'})}<rect x="${x+6}" y="${y+32}" width="${1188-(x-40)}" height="28" fill="#9999cc" stroke="#555"/>${[['N.º',14],['Hora',90],['Fecha',220],['Estado',380],['Texto',470]].map(([t,dx])=>TX(x+dx,y+52,t,{z:16,w:'normal',c:'#000'})).join('')}${[0,1].map(i=>`<g data-v="ar${i}"><rect x="${x+6}" y="${y+64+i*30}" width="${1188-(x-40)}" height="28" fill="#fff" stroke="#bbb"/>${[['n',14],['h',90],['d',220],['e',380],['t',470]].map(([c,dx])=>TX(x+dx,y+84+i*30,'',{k:'a'+c+i,z:15,w:'normal',c:'#000'})).join('')}</g>`).join('')}</g>`;
+function ajustes(){
+ let s=`<svg viewBox="0 0 1280 800" role="img" aria-label="Réplica de la pantalla Flujo ajustes"><rect width="1280" height="800" fill="#b6b6b6"/>`+TX(40,62,'Ajustes del lazo FT01',{z:29});
+ s+=`<rect x="30" y="95" width="560" height="250" fill="none" stroke="#808080"/>`+TX(50,130,'PID_FT01',{z:22})+TX(60,180,'Estado PID',{z:20,w:'normal',c:'#000'})+`<g data-v="run">${FIELD(330,160,200,28,'st',{f:'#ccffff',s:'#808080',z:15})}</g><g data-v="off">${TX(430,181,'Lazo apagado',{a:'middle',z:17,c:'#000'})}</g>`;
+ s+=TX(60,240,'Ganancia proporcional',{z:20,w:'normal',c:'#000'})+FIELD(330,218,140,30,'kp',{z:18})+TX(60,300,'Tiempo de integración',{z:20,w:'normal',c:'#000'})+FIELD(330,278,140,30,'ti',{z:18});
+ s+=`<rect x="30" y="365" width="560" height="320" fill="none" stroke="#808080"/>`+TX(50,400,'Prueba de escalones',{z:22});
+ s+=BTN(60,420,150,54,'sp12','12 L/min')+BTN(225,420,150,54,'sp18','18 L/min')+BTN(390,420,150,54,'sp24','24 L/min');
+ s+=TX(60,535,'Consigna actual',{z:20,w:'normal',c:'#000'})+FIELD(300,500,250,56,'spb',{z:34,w:'bold'})+TX(60,615,'Caudal actual',{z:20,w:'normal',c:'#000'})+FIELD(300,580,250,56,'ftb',{z:34,w:'bold'});
+ s+=`<rect x="620" y="95" width="630" height="590" fill="none" stroke="#808080"/>`+TX(640,130,'Histéresis de niveles',{z:22});
+ [[700,'2','60','75','T2 (PT02)','lv2','ph2'],[1000,'3','75','90','T3 (LT03)','lv3','ph3']].forEach(([x,n,lo,hi,lab,lk,pk])=>{
+  s+=TX(x+20,175,lab,{a:'middle',z:18})+BAR(x,190,40,400,'a'+n)+LIM(x,190,400,40,+hi,x+48)+LIM(x,190,400,40,+lo,x+48);
+  s+=TX(x+20,612,'0 a 100 cm',{a:'middle',z:13,w:'normal',c:'#505050'})+TX(x+110,300,'Nivel actual',{z:18,w:'normal',c:'#000'})+FIELD(x+110,312,110,30,lk,{z:16})+`<g data-v="run">${FIELD(x+110,360,110,28,pk,{f:'#99ccff',s:'#000080',c:'#000080',z:15})}</g>`+TX(x+110,420,'Límites '+lo+'/'+hi,{z:14,w:'normal',c:'#505050'});
+ });
+ s+=BTN(985,720,135,52,'go-metricas','Métricas')+BTN(1133,720,135,52,'go-flujo','Regresar')+ALM(1230,4)+AWIN(40,560);
+ return s+'</svg>';
+}
+const TR1={x:100,y:60,w:1060,h:300},TR2={x:100,y:470,w:1060,h:185},WIN=120;
+function metricas(){
+ let s=`<svg viewBox="0 0 1280 800" role="img" aria-label="Réplica de la pantalla Flujo metricas con las curvas en vivo"><rect width="1280" height="800" fill="#b6b6b6"/>`;
+ const frame=(r,top,bot,ticksL,ticksR,unitL,unitR)=>{let g=`<rect x="40" y="${top}" width="1200" height="${bot-top}" fill="#fff" stroke="#000"/>`;
+  ticksL.forEach(v=>{const y=r.y+r.h*(1-v/ticksL[ticksL.length-1]);g+=`<line x1="${r.x}" x2="${r.x+r.w}" y1="${y}" y2="${y}" stroke="#ddd"/>`+TX(r.x-8,y+5,v,{a:'end',z:14,w:'normal',c:'#000'})});
+  if(ticksR)ticksR.forEach(v=>{const y=r.y+r.h*(1-v/ticksR[ticksR.length-1]);g+=TX(r.x+r.w+8,y+5,v,{z:14,w:'normal',c:'#7e57c2'})});
+  g+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#000"/>`+TX(r.x-8,r.y-14,unitL,{a:'end',z:13,w:'normal',c:'#000'})+(unitR?TX(r.x+r.w+8,r.y-14,unitR,{z:13,w:'normal',c:'#7e57c2'}):'');
+  [0,30,60,90,120].forEach(t=>{const x=r.x+r.w*t/WIN;g+=TX(x,r.y+r.h+20,t==120?'ahora':'-'+(120-t)+' s',{a:'middle',z:13,w:'normal',c:'#000'})});return g};
+ s+=frame(TR1,30,405,[0,10,20,30],[0,20,40,60],'L/min','Hz')+frame(TR2,440,705,[0,30,60,90,120],null,'cm','');
+ s+=`<polyline data-p="hz" fill="none" stroke="#7e57c2" stroke-width="2.5"/><polyline data-p="sp" fill="none" stroke="#000" stroke-width="2.5" stroke-dasharray="9 6"/><polyline data-p="pv" fill="none" stroke="#1f6fd1" stroke-width="3"/><polyline data-p="l2" fill="none" stroke="#1f6fd1" stroke-width="3"/><polyline data-p="l3" fill="none" stroke="#e07b00" stroke-width="3"/>`;
+ const leg=(x,y,c,t,d)=>`<line x1="${x}" x2="${x+30}" y1="${y-5}" y2="${y-5}" stroke="${c}" stroke-width="3"${d?' stroke-dasharray="9 6"':''}/>`+TX(x+38,y,t,{z:15,w:'normal',c:'#000'});
+ s+=leg(110,398,'#1f6fd1','Caudal')+leg(250,398,'#000','Consigna',1)+leg(410,398,'#7e57c2','Frecuencia')+leg(110,698,'#1f6fd1','Nivel tanque 2')+leg(320,698,'#e07b00','Nivel tanque 3');
+ s+=BTN(985,725,135,52,'go-ajustes','Ajustes')+BTN(1133,725,135,52,'go-flujo','Regresar')+ALM(1230,4);
+ return s+'</svg>';
+}
+function avisos(){return `<svg viewBox="0 0 1280 330" role="img" aria-label="Indicador y ventana de avisos"><rect width="1280" height="330" fill="#b6b6b6"/>${TX(40,40,'Avisos analógicos: T2 cerca del borde (PT02 mayor que 85 cm) y T3 cerca del borde (LT03 mayor que 93 cm)',{z:16,w:'normal',c:'#000'})}${ALM(1230,8)}${AWIN(40,64,1)}<g data-v="none0">${TX(640,200,'Sin avisos pendientes',{a:'middle',z:18,w:'normal',c:'#555'})}</g></svg>`}
+function lazo(){
+ const B=(x,y,w,h,t1,t2,hl)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${hl?'var(--bg2)':'none'}" stroke="currentColor" stroke-width="1.8"/><text x="${x+w/2}" y="${y+h/2-3}" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">${t1}</text><text x="${x+w/2}" y="${y+h/2+18}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".75">${t2}</text>`;
+ const A=(d,k)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/><path class="dash" data-l="${k||''}" d="${d}" fill="none" stroke="var(--sig)" stroke-width="3"/>`;
+ const L=(x,y,k,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="600" fill="var(--sig)" data-k="${k}" style="font-variant-numeric:tabular-nums"></text>`;
+ return `<svg viewBox="0 0 1300 350" role="img" aria-label="Diagrama de bloques del lazo cerrado de caudal: consigna, comparador, PID, conversión a hercios, variador y bomba, planta, y realimentación con FT01"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+ <text x="20" y="140" font-size="15" font-weight="700" fill="currentColor">Consigna r</text>${L(20,162,'lr','start')}
+ ${A('M110 175 H158','r')}<circle cx="180" cy="175" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="180" y="181" text-anchor="middle" font-size="18" fill="currentColor">Σ</text><text x="150" y="166" font-size="15" fill="currentColor">+</text><text x="188" y="215" font-size="18" fill="currentColor">−</text>
+ ${A('M202 175 H298','e')}${L(250,160,'le')}
+ ${B(300,135,160,80,'PID_Compact','PI · OB30 cada 100 ms',1)}
+ ${A('M460 175 H558','u')}${L(509,160,'lu')}
+ ${B(560,135,100,80,'× 0,6','% a Hz')}
+ ${A('M660 175 H758','f')}${L(709,160,'lf')}
+ ${B(760,135,170,80,'Variador V20','rampa 10 s · bomba M1')}
+ ${A('M930 175 H1028','m')}${L(979,160,'lm')}
+ ${B(1030,135,140,80,'Tuberías','válvulas y tanques')}
+ ${A('M1170 175 H1285','q')}<text x="1285" y="140" text-anchor="end" font-size="15" font-weight="700" fill="currentColor">Caudal q</text>${L(1285,162,'lq','end')}
+ <g data-v="pertd"><rect x="1025" y="20" width="150" height="50" rx="10" fill="none" stroke="var(--warn)" stroke-width="2"/><text x="1100" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="var(--warn)">V3 abre</text><path d="M1100 70 V133" stroke="var(--warn)" stroke-width="2.5" marker-end="url(#ar)" fill="none"/><text x="1110" y="105" font-size="13" fill="var(--warn)">perturbación</text></g>
+ ${A('M1230 175 V300 H882','y')}${B(720,262,160,76,'FT01','caudalímetro')}${A('M720 300 H180 V199','y2')}${L(450,288,'ly')}
+ <text x="450" y="330" text-anchor="middle" font-size="13" fill="currentColor" opacity=".75">medición realimentada</text></svg>`;
+}
+document.getElementById('vPlanta').innerHTML=plant('planta');
+document.getElementById('vFlujo').innerHTML=plant('hmi');
+document.getElementById('vAjustes').innerHTML=ajustes();
+document.getElementById('vMetricas').innerHTML=metricas();
+document.getElementById('vAvisos').innerHTML=avisos();
+document.getElementById('vLazo').innerHTML=lazo()+'<figcaption>El PLC compara la consigna con lo que mide FT01 y corrige la velocidad de la bomba. Si se abre V3, el caudal cambia y el PID lo devuelve a la consigna.</figcaption>';
+/* ---------- simulación (planta y lógica del OB30 / Actuadores) ---------- */
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return [p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()),p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()]};
+let noise=0,tReal=0;
+function step(){
+ const pump=S.hab&&!S.emerg,run=S.hab&&!S.man;
+ if(S.hab&&!S.prev){S.t2a=false;S.t3a=false}S.prev=S.hab;
+ if(S.L2>=75)S.t2a=true;if(S.L2<=60)S.t2a=false;if(S.L3>=90)S.t3a=true;if(S.L3<=75)S.t3a=false;
+ S.tp+=DT*ACC;if(S.hab&&S.t2a&&S.t3a){S.v3f=true;S.tof=S.tp}else if(S.tp-S.tof>10)S.v3f=false;
+ S.q3=S.hab&&!S.v3f&&!S.pert;S.q5=S.hab&&S.t2a;S.q7=S.hab&&S.t3a;
+ const o3=!S.q3,o5=!S.q5,o7=!S.q7,n=(o5?1:0)+(o7?1:0);
+ if(run){const e=S.sp-S.pv,I2=S.I+KP*e*DT/TI,u0=KP*e+I2;if(u0>=25&&u0<=83)S.I=I2;S.u=Math.min(83,Math.max(25,KP*e+S.I));S.hzc=S.u*0.6}
+ const tgt=pump?S.hzc:0;S.hzm+=Math.max(-5*DT,Math.min(5*DT,tgt-S.hzm));
+ const fac=o3?(n?1.35:1.3):(n==2?1.17:1.0);S.q+=(qmap(S.hzm)*fac-S.q)*DT/1.2;
+ noise+=((Math.random()-.5)*0.5-noise)*0.3;S.pv=Math.max(0,S.q+noise);
+ let q2=0,q3=0;if(pump){let r=S.q;if(o3)r=n?S.q*0.15:0;if(n){q2=o5?r/n:0;q3=o7?r/n:0}}
+ const dt=DT*ACC;S.L2=Math.min(98,Math.max(0,S.L2+(0.105*q2-0.08*Math.sqrt(S.L2))*dt));S.L3=Math.min(118,Math.max(0,S.L3+(0.105*q3-0.085*Math.sqrt(S.L3))*dt));
+ S.L1=Math.min(95,Math.max(5,95-0.42*(S.L2+S.L3)));
+ [['T2 cerca del borde',S.L2,85,83],['T3 cerca del borde',S.L3,93,91]].forEach(([t,L,on,offv])=>{if(L>on&&!S.al[t])S.al[t]=now();if(L<offv&&S.al[t])delete S.al[t]});
+ tReal+=DT;
+}
+let lastH=-1;
+function rec(){if(tReal-lastH>=0.5){lastH=tReal;hist.push({t:tReal,sp:S.sp,pv:S.pv,hz:S.hzc,l2:S.L2,l3:S.L3});while(hist.length&&tReal-hist[0].t>WIN)hist.shift()}}
+/* ---------- pintar ---------- */
+const $$=s=>document.querySelectorAll(s);
+const K={},C={},V={};
+$$('[data-k]').forEach(e=>(K[e.dataset.k]=K[e.dataset.k]||[]).push(e));
+$$('[data-c]').forEach(e=>(C[e.dataset.c]=C[e.dataset.c]||[]).push(e));
+$$('[data-v]').forEach(e=>(V[e.dataset.v]=V[e.dataset.v]||[]).push(e));
+const setK=(k,v)=>(K[k]||[]).forEach(e=>{if(e.textContent!==v)e.textContent=v});
+const setC=(k,v)=>(C[k]||[]).forEach(e=>e.setAttribute('fill',v));
+const setV=(k,on)=>(V[k]||[]).forEach(e=>e.setAttribute('display',on?'inline':'none'));
+const G='#00ff00',R='#ff0000',ST=['Inactivo','Pretuning','Ajuste fino','Automático','Manual','Sustituto'];
+function poly(r,key,max){return hist.map(p=>(r.x+r.w*(1-(tReal-p.t)/WIN)).toFixed(1)+','+(r.y+r.h*(1-Math.min(p[key],max)/max)).toFixed(1)).join(' ')}
+function paint(){
+ const pump=S.hab&&!S.emerg,al=Object.entries(S.al);
+ setK('ft',f(S.pv)+' L/min');setK('spf',f(S.sp,2)+' L/min');setK('hzf',f(S.hzc)+' Hz');setK('st',ST[3]);
+ setK('lv1',f(S.L1,2)+' cm');setK('lv2',f(S.L2,2)+' cm');setK('lv3',f(S.L3,2)+' cm');
+ setK('ph2',S.t2a?'Vaciando':'Llenando');setK('ph3',S.t3a?'Vaciando':'Llenando');
+ ['a4','a6','a9','a11'].forEach(k=>setK(k,'0'));setK('kp',f(KP,3));setK('ti',f(TI,2)+' s');
+ setK('spb',f(S.sp)+' L/min');setK('ftb',f(S.pv)+' L/min');
+ setV('run',S.hab);setV('off',!S.hab);setV('pump',pump);setV('man',S.man&&S.hab);setV('alm',al.length>0);setV('awin',S.awin&&al.length>0);setV('none0',!al.length);setV('pertd',S.pert||(S.hab&&S.v3f));
+ setK('acount',String(al.length));
+ for(let i=0;i<2;i++){const a=al[i];setV('ar'+i,!!a);if(a){setK('an'+i,String(i+1));setK('ah'+i,a[1][0]);setK('ad'+i,a[1][1]);setK('ae'+i,'E');setK('at'+i,a[0])}}
+ setC('V3',S.q3?R:G);setC('V5',S.q5?R:G);setC('V7',S.q7?R:G);setC('V10',G);setC('V12',G);setC('V2',G);['V1','V8','V13','V14'].forEach(v=>setC(v,R));setC('M1',pump?G:R);
+ setC('bHab',S.hab?G:R);setC('bPert',S.pert?'#ffc000':'#cccccc');setC('spB',S.sp<8?'#ffff00':'#ffffff');setC('bEm',S.emerg?'#ff0000':'#ff6600');
+ $$('[data-b]').forEach(e=>{const k=e.dataset.b,L=k.endsWith('1')?S.L1:k.endsWith('2')?S.L2:S.L3,fr=Math.min(1,L/100),y=+e.dataset.y,h=+e.dataset.h;e.setAttribute('y',(y+h*(1-fr)).toFixed(1));e.setAttribute('height',(h*fr).toFixed(1))});
+ const fl={suc:pump,riser:pump,head:pump&&(!S.q5||!S.q7),v3:pump&&!S.q3,t2:pump&&!S.q5,t3:pump&&!S.q7,d2:S.L2>2,d3:S.L3>2};
+ $$('[data-f]').forEach(e=>e.classList.toggle('on',!!fl[e.dataset.f]));
+ $$('[data-p]').forEach(e=>{const k=e.dataset.p,r=(k=='l2'||k=='l3')?TR2:TR1,max=k=='hz'?60:(r===TR2?120:30);e.setAttribute('points',poly(r,k,max))});
+ const lz=document.getElementById('vLazo');lz.classList.toggle('live',pump);
+ setK('lr',f(S.sp)+' L/min');setK('le','e = '+f(S.sp-S.pv)+' L/min');setK('lu','u = '+f(S.u,0)+' %');setK('lf',f(S.hzc)+' Hz');setK('lm',f(S.hzm)+' Hz');setK('lq',f(S.q)+' L/min');setK('ly','FT01 = '+f(S.pv)+' L/min');
+ document.getElementById('rd').innerHTML=`FT01 <b>${f(S.pv)}</b> L/min · <b>${f(pump?S.hzm:0)}</b> Hz`;
+ const pr=(id,on)=>document.getElementById(id).setAttribute('aria-pressed',on?'true':'false');
+ pr('cHab',S.hab);document.getElementById('cHab').textContent=S.hab?'Lazo encendido':'Lazo apagado';pr('c12',S.sp==12);pr('c18',S.sp==18);pr('c24',S.sp==24);pr('cPert',S.pert);pr('cMan',S.man);
+}
+/* ---------- mandos ---------- */
+const go=id=>document.getElementById(id).scrollIntoView({block:'start'});
+function act(a){
+ if(a=='hab'){S.hab=!S.hab;if(!S.hab)S.pert=false}
+ else if(a=='pert')S.pert=!S.pert;
+ else if(a=='man')S.man=!S.man;
+ else if(a.startsWith('sp'))S.sp=+a.slice(2);
+ else if(a=='off'){S.hab=false;S.pert=false}
+ else if(a=='emerg')S.emerg=true;
+ else if(a=='reset'){S.emerg=false;S.man=false}
+ else if(a=='awin')S.awin=!S.awin;
+ else if(a=='t2hi')S.L2=87;
+ else if(a=='t3hi')S.L3=94;
+ else if(a.startsWith('go-'))go(a.slice(3));
+ paint();
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t)act(t.dataset.act)});
+document.addEventListener('keydown',e=>{
+ const t=e.target.closest&&e.target.closest('[data-act]');
+ if(t&&t.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(t.dataset.act);return}
+ if(e.target.closest&&e.target.closest('input,textarea'))return;
+ const secs=['planta','lazo','flujo','ajustes','metricas','avisos','resultados'].map(i=>document.getElementById(i));
+ const y=window.scrollY+110;let cur=0;secs.forEach((s,i)=>{if(s.offsetTop<=y)cur=i});
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();secs[Math.min(secs.length-1,cur+1)].scrollIntoView({block:'start'})}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();secs[Math.max(0,cur-1)].scrollIntoView({block:'start'})}
+ else if(/^[1-7]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey){secs[+e.key-1].scrollIntoView({block:'start'})}
+});
+const navA=[...document.querySelectorAll('.nav a')];
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['planta','lazo','flujo','ajustes','metricas','avisos','resultados'].forEach(i=>io.observe(document.getElementById(i)));
+/* ---------- curva medida ---------- */
+const car=document.getElementById('vCar');
+const drawCar=()=>{const W=car.clientWidth,H=car.clientHeight,m={l:52,r:16,t:16,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const X=h=>m.l+pw*h/60,Y=q=>m.t+ph*(1-q/35),pts=HZ.slice(2).map((h,i)=>[h,QQ[i+2]]);
+ let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva medida de caudal contra frecuencia">`;
+ [0,10,20,30].forEach(q=>g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(q)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${q}</text>`);
+ [0,15,30,45,60].forEach(h=>g+=`<text x="${X(h)}" y="${H-m.b+20}" text-anchor="middle" font-size="13" fill="var(--mut)">${h}</text>`);
+ g+=`<rect x="${X(15)}" y="${m.t}" width="${X(50)-X(15)}" height="${ph}" fill="var(--sig)" opacity=".08"/><text x="${X(32.5)}" y="${m.t+16}" text-anchor="middle" font-size="13" fill="var(--sig)">zona del PID</text>`;
+ g+=`<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="var(--water)" stroke-width="3"/>`+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(--water)"/>`).join('');
+ g+=`<text x="${m.l+pw/2}" y="${H-4}" text-anchor="middle" font-size="13" fill="var(--mut)">Frecuencia del variador (Hz)</text><text x="14" y="${m.t+ph/2}" transform="rotate(-90 14 ${m.t+ph/2})" text-anchor="middle" font-size="13" fill="var(--mut)">Caudal FT01 (L/min)</text></svg>`;
+ car.innerHTML=g};
+const roCar=new ResizeObserver(drawCar);roCar.observe(car);
+/* ---------- arranque ---------- */
+for(let i=0;i<50;i++){step();rec()}
+paint();
+let acc=0,last=performance.now();
+const tick=setInterval(()=>{const t=performance.now();acc+=Math.min(0.5,(t-last)/1000);last=t;while(acc>=DT){step();rec();acc-=DT}paint()},100);
+}
+</script>
+</body>
+</html>

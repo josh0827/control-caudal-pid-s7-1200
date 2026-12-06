@@ -1,0 +1,25 @@
+variable,direccion_o_ubicacion,tipo,descripcion
+sensor_flujo_ft01,%IW64,Int,Caudalímetro FT01 (entrada analógica de la CPU)
+Sens_Analog_DB.FT01_OUT,DB de instancia de Sens_Analog,Real,Caudal escalado en L/min (0 a 46.94)
+Sens_Analog_DB.PT02_OUT,DB de instancia de Sens_Analog,Real,Nivel de T2 en cm
+Sens_Analog_DB.LT03_OUT,DB de instancia de Sens_Analog,Real,Nivel de T3 en cm
+PID_Data.Habilitar_FT01+M1,DB PID_Data,Bool,Habilitación del lazo de caudal
+PID_Data.Setpoint_FT01,DB PID_Data,Real,Consigna de caudal en L/min (8 a 27 desde el panel)
+PID_FT01,DB de instancia,PID_Compact,Instancia del PID de caudal
+Actuadores_DB.Vel_variador_hmi,DB de instancia de Actuadores,Real,Frecuencia para el variador en Hz
+Actuadores_DB.PID_Bomba,DB de instancia de Actuadores,Bool,Marcha de la bomba por un lazo habilitado
+Actuadores_DB.Modo_manual,DB de instancia de Actuadores,Bool,Modo manual de la planta
+Actuadores_DB.Emergencia,DB de instancia de Actuadores,Bool,Paro de emergencia
+vel_variador,%QW80,Int,Consigna analógica del variador V20 (0 a 60 Hz)
+On_Bomba_M1,%Q0.0,Bool,Marcha de la bomba M1
+Val_V3_In_T1,%Q0.6,Bool,V3 retorno a T1 (normalmente abierta; TRUE = cerrar)
+Valv_V5_IN_T2,%Q0.7,Bool,V5 entrada a T2 (normalmente abierta; TRUE = cerrar)
+Val_V7_IN_T3,%Q1.0,Bool,V7 entrada a T3 (normalmente abierta; TRUE = cerrar)
+Val_V10_OUT_T2_IN_T1,%Q8.0,Bool,V10 desagüe de T2 a T1 (normalmente abierta)
+Val_V12_OUT_T3_IN_T1,%Q8.1,Bool,V12 desagüe de T3 a T1 (normalmente abierta)
+perturbacion_FT01,%M10.0,Bool,Perturbación de demostración: abre V3
+T2_alto,%M10.1,Bool,Fase de T2 (1 = vaciando)
+T3_alto,%M10.2,Bool,Fase de T3 (1 = vaciando)
+V3_FT01,%M10.3,Bool,Alivio por V3 con los dos tanques llenos (salida del TOF de 10 s)
+Flanco_Hab_FT01,%M10.4,Bool,Marca de flanco para arrancar siempre llenando
+IEC_Timer_0_DB,DB de instancia,IEC_TIMER,TOF del alivio por V3

@@ -1,0 +1,8 @@
+prueba,condicion,resultado,unidad
+caudal solo por V3,bomba a 26 Hz; solo V3 abierta,17.5,L/min
+vaciado T2 por V10,bomba encendida; V3 abierta; PT02 de 59 a 43 cm,-16,cm/min
+vaciado T3 por V12,bomba encendida; V3 abierta; LT03 de 79.6 a 62.6 cm,-17,cm/min
+llenado T2 por V5,26 Hz con V3 abierta,3.2,cm/min
+llenado T2 por V5,26 Hz con V3 cerrada,21,cm/min
+llenado T3 por V7,26 Hz con V3 abierta,2.4,cm/min
+llenado T3 por V7,26 Hz con V3 cerrada,24,cm/min

@@ -1,0 +1,91 @@
+// ===========================================================================
+// Lazo de caudal FT01: transcripción en SCL de las redes KOP
+// ---------------------------------------------------------------------------
+// El programa cargado en el PLC está en KOP (ver ../redes-kop.md). Este
+// archivo reproduce la misma lógica en texto estructurado para leerla de
+// corrido; no es una exportación de TIA Portal.
+//
+// Convención de válvulas: V3, V5 y V7 son NORMALMENTE ABIERTAS.
+// Salida en TRUE = válvula CERRADA.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// OB30 · interrupción cíclica de 100 ms
+// ---------------------------------------------------------------------------
+
+// Marcha de la bomba: cualquier lazo habilitado la pone en marcha.
+"Actuadores_DB".PID_Bomba := #Habilitaciones_lazos_de_nivel        // ramas del proyecto base
+                             OR "PID_Data"."Habilitar_FT01+M1";
+
+// PID de caudal (PID_Compact, estructura PI).
+// Se ejecuta solo en automático y con el lazo habilitado.
+IF NOT "Actuadores_DB".Modo_manual AND "PID_Data"."Habilitar_FT01+M1" THEN
+    "PID_FT01"(Setpoint := "PID_Data".Setpoint_FT01,      // 8 a 27 L/min
+               Input    := "Sens_Analog_DB".FT01_OUT,     // 0 a 47 L/min
+               Output   => #Salida_FT01);                 // 25 a 83 %
+
+    // Conversión de % a Hz para el variador: 100 % = 60 Hz.
+    "Actuadores_DB".Vel_variador_hmi := #Salida_FT01 * 0.6;   // 15 a 50 Hz
+END_IF;
+
+// Arranque siempre llenando: flanco positivo de la habilitación.
+IF "PID_Data"."Habilitar_FT01+M1" AND NOT "Flanco_Hab_FT01" THEN
+    "T2_alto" := FALSE;
+    "T3_alto" := FALSE;
+END_IF;
+"Flanco_Hab_FT01" := "PID_Data"."Habilitar_FT01+M1";
+
+// Histéresis de T2 (PT02): llena hasta 75 cm, vacía hasta 60 cm.
+IF "Sens_Analog_DB".PT02_OUT >= 75.0 THEN
+    "T2_alto" := TRUE;
+END_IF;
+IF "Sens_Analog_DB".PT02_OUT <= 60.0 THEN
+    "T2_alto" := FALSE;
+END_IF;
+
+// Histéresis de T3 (LT03): llena hasta 90 cm, vacía hasta 75 cm.
+// LT03 llega como máximo a 95 cm.
+IF "Sens_Analog_DB".LT03_OUT >= 90.0 THEN
+    "T3_alto" := TRUE;
+END_IF;
+IF "Sens_Analog_DB".LT03_OUT <= 75.0 THEN
+    "T3_alto" := FALSE;
+END_IF;
+
+// Alivio por V3: con los dos tanques llenos, V3 se abre y se mantiene
+// abierta 10 s después de que uno vuelva a llenar.
+"IEC_Timer_0_DB".TOF(IN := "PID_Data"."Habilitar_FT01+M1" AND "T2_alto" AND "T3_alto",
+                     PT := T#10S,
+                     Q  => "V3_FT01");
+
+// ---------------------------------------------------------------------------
+// FB Actuadores · ramas del lazo de caudal
+// (#Ramas_manual_y_nivel_Vx representa las ramas del proyecto base)
+// ---------------------------------------------------------------------------
+
+// V3, retorno a T1: cerrada mientras el lazo corre, salvo alivio o perturbación.
+"Val_V3_In_T1" := #Ramas_manual_y_nivel_V3
+                  OR ("PID_Data"."Habilitar_FT01+M1" AND NOT "V3_FT01" AND NOT "perturbacion_FT01");
+
+// V5, entrada a T2: se cierra cuando T2 está alto.
+"Valv_V5_IN_T2" := #Ramas_manual_y_nivel_V5
+                   OR ("PID_Data"."Habilitar_FT01+M1" AND "T2_alto");
+
+// V7, entrada a T3: se cierra cuando T3 está alto.
+"Val_V7_IN_T3" := #Ramas_manual_y_nivel_V7
+                  OR ("PID_Data"."Habilitar_FT01+M1" AND "T3_alto");
+
+// V10 y V12 (desagües): sin rama del lazo; quedan abiertas.
+
+// Bomba: marcha en manual o por cualquier lazo, salvo paro de emergencia.
+"On_Bomba_M1" := NOT #Emergencia AND ((#Modo_manual AND #Bomba_hmi) OR #PID_Bomba);
+
+// Consigna del variador: 0 a 60 Hz a la salida analógica %QW80.
+#Vel_norm := NORM_X(MIN := 0.0, VALUE := #Vel_variador_hmi, MAX := 60.0);
+"vel_variador" := SCALE_X(MIN := 0, VALUE := #Vel_norm, MAX := 27648);
+
+// ---------------------------------------------------------------------------
+// FB Sens_Analog · escalado de FT01
+// ---------------------------------------------------------------------------
+#FT01_norm := NORM_X(MIN := 887, VALUE := "sensor_flujo_ft01", MAX := 27648);   // %IW64
+#FT01_OUT  := SCALE_X(MIN := 0.0, VALUE := #FT01_norm, MAX := 46.94);           // L/min

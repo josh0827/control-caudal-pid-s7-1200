@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-label="Arquitectura: panel TP1500 por PROFINET al PLC S7-1200; el PLC lee FT01, PT02 y LT03 por entradas analógicas, manda la frecuencia al variador V20 por una salida analógica y mueve las válvulas por salidas digitales y analógicas." font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1b2430"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5a92"/></marker></defs>
+  <rect width="1200" height="470" fill="#ffffff"/>
+  <!-- HMI -->
+  <rect x="20" y="150" width="210" height="120" rx="12" fill="#eef3f8" stroke="#1b2430" stroke-width="2"/>
+  <text x="125" y="195" text-anchor="middle" font-size="18" font-weight="700" fill="#1b2430">Panel TP1500</text>
+  <text x="125" y="217" text-anchor="middle" font-size="14" fill="#1b2430">Comfort · WinCC</text>
+  <text x="125" y="243" text-anchor="middle" font-size="13" fill="#4e5966">Flujo · Ajustes · Métricas</text>
+  <path d="M234 210 H331" stroke="#1d5a92" stroke-width="4" marker-end="url(#p)" marker-start="url(#p)"/>
+  <text x="280" y="198" text-anchor="middle" font-size="13" font-weight="700" fill="#1d5a92">PROFINET</text>
+  <!-- PLC -->
+  <rect x="335" y="30" width="400" height="410" rx="14" fill="#ffffff" stroke="#1b2430" stroke-width="2"/>
+  <text x="535" y="62" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2430">PLC S7-1200 · CPU 1214C</text>
+  <text x="535" y="84" text-anchor="middle" font-size="13" fill="#4e5966">OB30 cada 100 ms: PID_Compact + lógica de niveles</text>
+  <g font-size="14" fill="#1b2430">
+    <rect x="355" y="102" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
+    <text x="370" y="124" font-weight="700">Entrada analógica de la CPU</text><text x="370" y="144" fill="#4e5966">%IW64 · FT01 (0 a 47 L/min)</text>
+    <rect x="355" y="162" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
+    <text x="370" y="184" font-weight="700">SM 1231 AI4 y SM 1234 AI4/AQ2</text><text x="370" y="204" fill="#4e5966">PT02 (nivel T2) · LT03 (nivel T3) · otros sensores</text>
+    <rect x="355" y="222" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
+    <text x="370" y="244" font-weight="700">Signal board SB 1232 AQ1</text><text x="370" y="264" fill="#4e5966">%QW80 · consigna del variador (0 a 60 Hz)</text>
+    <rect x="355" y="282" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
+    <text x="370" y="304" font-weight="700">Salidas digitales (CPU y SM 1222 DQ8)</text><text x="370" y="324" fill="#4e5966">marcha de M1 · válvulas todo/nada por relés</text>
+    <rect x="355" y="342" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
+    <text x="370" y="364" font-weight="700">Salidas analógicas (SM 1232 y SM 1234)</text><text x="370" y="384" fill="#4e5966">válvulas proporcionales V4, V6, V9, V11</text>
+  </g>
+  <!-- campo -->
+  <g font-size="14" fill="#1b2430">
+    <rect x="880" y="102" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="124" font-weight="700">Caudalímetro FT01</text><text x="895" y="144" fill="#4e5966">en la subida de la bomba</text>
+    <rect x="880" y="162" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="184" font-weight="700">PT02 (presión) · LT03 (ultrasonido)</text><text x="895" y="204" fill="#4e5966">nivel de T2 y de T3, en cm</text>
+    <rect x="880" y="222" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="244" font-weight="700">Variador SINAMICS V20 + bomba M1</text><text x="895" y="264" fill="#4e5966">actuador del lazo</text>
+    <rect x="880" y="282" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="304" font-weight="700">Válvulas V1 a V14</text><text x="895" y="324" fill="#4e5966">V3, V5, V7, V10, V12 normalmente abiertas</text>
+    <rect x="880" y="342" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="364" font-weight="700">Válvulas proporcionales</text><text x="895" y="384" fill="#4e5966">en 0 % durante el lazo de caudal</text>
+  </g>
+  <g stroke="#1b2430" stroke-width="2" fill="none">
+    <path d="M878 128 H717" marker-end="url(#a)"/>
+    <path d="M878 188 H717" marker-end="url(#a)"/>
+    <path d="M717 248 H878" marker-end="url(#a)"/>
+    <path d="M717 308 H878" marker-end="url(#a)"/>
+    <path d="M717 368 H878" marker-end="url(#a)"/>
+  </g>
+</svg>
