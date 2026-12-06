@@ -3,7 +3,7 @@
 [← Volver al README](../README.md)
 
 ![Pantalla Flujo en la simulación de WinCC](img/hmi-flujo-simulacion-tia.png)
-<sub>Pantalla Flujo en la simulación de TIA Portal V16. La ventana de avisos está abierta con dos avisos forzados (T2 en 86 cm y T3 en 94 cm).</sub>
+<sub>Pantalla Flujo en la simulación de TIA Portal V16. El indicador de arriba a la derecha marca los dos avisos forzados (T2 en 86 cm y T3 en 94 cm); abajo, la ventana de avisos abierta.</sub>
 
 ## Pantallas
 
