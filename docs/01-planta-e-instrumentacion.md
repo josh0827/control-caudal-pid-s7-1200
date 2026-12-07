@@ -21,6 +21,7 @@
 | M1 | Bomba | Actuador del lazo | Marcha: `On_Bomba_M1` %Q0.0 |
 | V20 | Variador SINAMICS V20 | Fija la velocidad de M1 | Consigna: %QW80 (signal board SB 1232 AQ1), 0 a 60 Hz |
 | FT01 | Caudalímetro | Medida del lazo | %IW64 (entrada analógica de la CPU), escalado 0 a 46,94 L/min |
+| PT01 | Transmisor de presión de T1 | Nivel de T1 (cm): permisivo de marcha de la bomba | %IW112 (SM 1231 AI4) |
 | PT02 | Transmisor de presión de T2 | Nivel de T2 (cm) | %IW114 (SM 1231 AI4) |
 | LT03 | Sensor ultrasónico de T3 | Nivel de T3 (cm) | %IW146 (SM 1234 AI4/AQ2) |
 
@@ -64,4 +65,5 @@ Consecuencia práctica: al deshabilitar el lazo, o ante un paro, las cinco válv
 Las medidas se escalan en el bloque `Sens_Analog` con `NORM_X` y `SCALE_X`:
 
 - **FT01:** de 887 a 27648 cuentas → de 0 a 46,94 L/min.
+- **PT01:** de 0 a 27648 cuentas → de 0 a 330 cm, sin cero calibrado.
 - **PT02 y LT03:** en cm, con el cero calibrado desde el panel (pantalla de calibración del proyecto base). LT03 pasa además por un filtro (`Filtro_LT03`, en SCL).

@@ -12,7 +12,8 @@ Proyecto final de Automatización Industrial (Ingeniería Electrónica, Universi
 ## Lo más destacado
 
 - **Lazo PI con `PID_Compact`** en una interrupción cíclica de 100 ms. La salida está acotada a la zona útil de la bomba, que medimos antes con una caracterización de 10 a 60 Hz.
-- **Dos tanques gestionados con histéresis independientes**, alivio por la válvula de retorno con retardo TOF y arranque siempre llenando: la bomba nunca trabaja contra válvulas cerradas y nunca se apaga por nivel.
+- **Dos tanques gestionados con histéresis independientes**, alivio por la válvula de retorno con retardo TOF y arranque siempre llenando: la bomba nunca trabaja contra válvulas cerradas ni se apaga por el nivel de T2 o T3.
+- **Protección de la bomba contra la marcha en seco:** solo arranca con T1 a 20 cm o más (PT01). El permisivo está en la red de la bomba, después de todas las órdenes de marcha, así que actúa también en modo manual.
 - **Diagnóstico en planta:** por el comportamiento de los tanques descubrimos que cinco válvulas eran normalmente abiertas, y reescribimos la lógica con la polaridad correcta.
 - **HMI de tres pantallas en WinCC:** muestra el estado físico real de cada válvula, avisos analógicos con banda muerta, escalones de prueba y curvas en vivo.
 - **Herramienta propia en Python** para revisar las pantallas y variables de un proyecto TIA sin abrir TIA, leyendo su índice de búsqueda ([tools/](tools/)).
@@ -35,7 +36,7 @@ La prueba de escalones 18 → 12 → 24 → 18 L/min, con sobreimpulso y tiempo 
 
 ![Arquitectura del sistema](docs/img/arquitectura.svg)
 
-El PLC lee el caudal (FT01) y los niveles (PT02 en T2, LT03 en T3), ejecuta el PID y la lógica de niveles, manda la frecuencia al variador por una salida analógica y abre o cierra las válvulas. El operador trabaja desde el panel TP1500, conectado por PROFINET. Detalle de equipos y direcciones en [docs/01-planta-e-instrumentacion.md](docs/01-planta-e-instrumentacion.md).
+El PLC lee el caudal (FT01) y los niveles (PT01 en T1, PT02 en T2, LT03 en T3), ejecuta el PID y la lógica de niveles, manda la frecuencia al variador por una salida analógica y abre o cierra las válvulas. El operador trabaja desde el panel TP1500, conectado por PROFINET. Detalle de equipos y direcciones en [docs/01-planta-e-instrumentacion.md](docs/01-planta-e-instrumentacion.md).
 
 ### El lazo cerrado
 
@@ -54,7 +55,7 @@ La bomba M1 sube el agua de T1, pasa por FT01 y la reparte a T2 (V5) y T3 (V7); 
 | T2 | 75 cm | 60 cm | PT02 (presión) |
 | T3 | 90 cm | 75 cm | LT03 (ultrasonido; llega como máximo a 95 cm) |
 
-Cuando un tanque llega arriba se cierra su entrada. Si los dos están arriba, V3 se abre para que el agua vuelva a T1, y se cierra 10 s después de que uno vuelva a llenar. Los límites están fijos en el PLC por seguridad. Detalle en [docs/04-logica-de-niveles.md](docs/04-logica-de-niveles.md).
+Cuando un tanque llega arriba se cierra su entrada. Si los dos están arriba, V3 se abre para que el agua vuelva a T1, y se cierra 10 s después de que uno vuelva a llenar. Los límites están fijos en el PLC por seguridad. Además, la bomba solo marcha con T1 a 20 cm o más, para no aspirar en seco. Detalle en [docs/04-logica-de-niveles.md](docs/04-logica-de-niveles.md).
 
 ## HMI
 
@@ -98,7 +99,7 @@ Juan Esteban ([@Juaano28](https://github.com/Juaano28)), Nicolás ([@NicoCasPer]
 
 ## In English
 
-Final project for an Industrial Automation course (Electronic Engineering, Universidad Nacional de Colombia). On a real tank plant we designed, programmed and commissioned a **closed-loop flow controller**: a Siemens S7-1200 runs a `PID_Compact` (PI, 100 ms cyclic interrupt) that keeps the flow measured by FT01 at its setpoint by driving a SINAMICS V20 frequency converter and pump. A valve logic with independent hysteresis per tank fills and drains two tanks without overflow, with a relief path that keeps the pump from ever pushing against closed valves. A three-screen WinCC HMI on a TP1500 Comfort panel shows the real physical state of every valve, analog alarms with deadband, setpoint steps and live trends. Highlights include a pump characterization that set the controller's output limits, on-site diagnosis of normally-open valves, and a Python tool that reads a TIA Portal project's search index to review HMI screens without opening TIA. Results: stable at 18 L/min (about 26 Hz) and 25.4 L/min at 36.4 Hz for a 25 L/min setpoint.
+Final project for an Industrial Automation course (Electronic Engineering, Universidad Nacional de Colombia). On a real tank plant we designed, programmed and commissioned a **closed-loop flow controller**: a Siemens S7-1200 runs a `PID_Compact` (PI, 100 ms cyclic interrupt) that keeps the flow measured by FT01 at its setpoint by driving a SINAMICS V20 frequency converter and pump. A valve logic with independent hysteresis per tank fills and drains two tanks without overflow, with a relief path that keeps the pump from ever pushing against closed valves, and a sump-level interlock (PT01 ≥ 20 cm) that keeps the pump from running dry in every mode. A three-screen WinCC HMI on a TP1500 Comfort panel shows the real physical state of every valve, analog alarms with deadband, setpoint steps and live trends. Highlights include a pump characterization that set the controller's output limits, on-site diagnosis of normally-open valves, and a Python tool that reads a TIA Portal project's search index to review HMI screens without opening TIA. Results: stable at 18 L/min (about 26 Hz) and 25.4 L/min at 36.4 Hz for a 25 L/min setpoint.
 
 ## Licencia
 

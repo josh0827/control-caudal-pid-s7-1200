@@ -1,6 +1,8 @@
 variable,direccion_o_ubicacion,tipo,descripcion
 sensor_flujo_ft01,%IW64,Int,Caudalímetro FT01 (entrada analógica de la CPU)
 Sens_Analog_DB.FT01_OUT,DB de instancia de Sens_Analog,Real,Caudal escalado en L/min (0 a 46.94)
+sensor_presion_pt01,%IW112,Int,Transmisor de presión de T1 (SM 1231 AI4)
+Sens_Analog_DB.PT01_OUT,DB de instancia de Sens_Analog,Real,Nivel de T1 en cm (la bomba solo marcha con 20 o más)
 Sens_Analog_DB.PT02_OUT,DB de instancia de Sens_Analog,Real,Nivel de T2 en cm
 Sens_Analog_DB.LT03_OUT,DB de instancia de Sens_Analog,Real,Nivel de T3 en cm
 PID_Data.Habilitar_FT01+M1,DB PID_Data,Bool,Habilitación del lazo de caudal

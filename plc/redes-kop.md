@@ -96,8 +96,10 @@ Sin rama del lazo de caudal: durante el lazo quedan abiertas y desaguan de forma
 ### Bomba y velocidad
 
 ```
-──┤/├── #Emergencia ──┬──┤ ├── #Modo_manual ──┤ ├── #Bomba_hmi ──┬──( )── "On_Bomba_M1"   (%Q0.0)
+──┤/├── #Emergencia ──┬──┤ ├── #Modo_manual ──┤ ├── #Bomba_hmi ──┬──[ "Sens_Analog_DB".PT01_OUT >= 20.0 ]──( )── "On_Bomba_M1"   (%Q0.0)
                       └──┤ ├── #PID_Bomba ────────────────────────┘
 
 ──[NORM_X 0.0 .. 60.0 : #Vel_variador_hmi]──[SCALE_X 0 .. 27648]── %QW80   (consigna del V20)
 ```
+
+El comparador es la protección contra la marcha en seco: con T1 por debajo de 20 cm la bomba no arranca, en ningún modo. Detalle en [docs/04](../docs/04-logica-de-niveles.md#protección-de-la-bomba-nivel-de-t1).

@@ -32,7 +32,7 @@
 
 El PID se ejecuta solo con `NOT "Actuadores_DB".Modo_manual AND "PID_Data"."Habilitar_FT01+M1"`. La conversión a hercios va en una red propia con las mismas condiciones, y no colgada de la salida ENO del PID: así la escritura de la frecuencia no depende de que el bloque termine sin error.
 
-Con el lazo habilitado, `PID_Bomba` pone la bomba en marcha. Al deshabilitarlo, la bomba para y `Vel_variador_hmi` conserva el último valor (el HMI oculta la frecuencia cuando la bomba está parada para no mostrar un valor viejo).
+Con el lazo habilitado, `PID_Bomba` pone la bomba en marcha, siempre que T1 tenga 20 cm o más ([protección de la bomba](04-logica-de-niveles.md#protección-de-la-bomba-nivel-de-t1)). Al deshabilitarlo, la bomba para y `Vel_variador_hmi` conserva el último valor (el HMI oculta la frecuencia cuando la bomba está parada para no mostrar un valor viejo).
 
 ## Perturbaciones que el lazo corrige
 

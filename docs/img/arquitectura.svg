@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-label="Arquitectura: panel TP1500 por PROFINET al PLC S7-1200; el PLC lee FT01, PT02 y LT03 por entradas analógicas, manda la frecuencia al variador V20 por una salida analógica y mueve las válvulas por salidas digitales y analógicas." font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-label="Arquitectura: panel TP1500 por PROFINET al PLC S7-1200; el PLC lee FT01, PT01, PT02 y LT03 por entradas analógicas, manda la frecuencia al variador V20 por una salida analógica y mueve las válvulas por salidas digitales y analógicas." font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1b2430"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5a92"/></marker></defs>
   <rect width="1200" height="470" fill="#ffffff"/>
   <!-- HMI -->
@@ -16,7 +16,7 @@
     <rect x="355" y="102" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
     <text x="370" y="124" font-weight="700">Entrada analógica de la CPU</text><text x="370" y="144" fill="#4e5966">%IW64 · FT01 (0 a 47 L/min)</text>
     <rect x="355" y="162" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
-    <text x="370" y="184" font-weight="700">SM 1231 AI4 y SM 1234 AI4/AQ2</text><text x="370" y="204" fill="#4e5966">PT02 (nivel T2) · LT03 (nivel T3) · otros sensores</text>
+    <text x="370" y="184" font-weight="700">SM 1231 AI4 y SM 1234 AI4/AQ2</text><text x="370" y="204" fill="#4e5966">PT01 · PT02 · LT03 (niveles de T1 a T3) · otros</text>
     <rect x="355" y="222" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
     <text x="370" y="244" font-weight="700">Signal board SB 1232 AQ1</text><text x="370" y="264" fill="#4e5966">%QW80 · consigna del variador (0 a 60 Hz)</text>
     <rect x="355" y="282" width="360" height="52" rx="8" fill="#e8f0f8" stroke="#8aa4bf"/>
@@ -27,7 +27,7 @@
   <!-- campo -->
   <g font-size="14" fill="#1b2430">
     <rect x="880" y="102" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="124" font-weight="700">Caudalímetro FT01</text><text x="895" y="144" fill="#4e5966">en la subida de la bomba</text>
-    <rect x="880" y="162" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="184" font-weight="700">PT02 (presión) · LT03 (ultrasonido)</text><text x="895" y="204" fill="#4e5966">nivel de T2 y de T3, en cm</text>
+    <rect x="880" y="162" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="184" font-weight="700">Niveles: PT01, PT02 y LT03</text><text x="895" y="204" fill="#4e5966">T1 y T2 por presión, T3 por ultrasonido</text>
     <rect x="880" y="222" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="244" font-weight="700">Variador SINAMICS V20 + bomba M1</text><text x="895" y="264" fill="#4e5966">actuador del lazo</text>
     <rect x="880" y="282" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="304" font-weight="700">Válvulas V1 a V14</text><text x="895" y="324" fill="#4e5966">V3, V5, V7, V10, V12 normalmente abiertas</text>
     <rect x="880" y="342" width="300" height="52" rx="8" fill="#fff" stroke="#1b2430"/><text x="895" y="364" font-weight="700">Válvulas proporcionales</text><text x="895" y="384" fill="#4e5966">en 0 % durante el lazo de caudal</text>

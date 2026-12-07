@@ -45,9 +45,15 @@ Las pantallas se armaron en un portátil y se revisaron leyendo el índice de b�
 
 También detectamos que la copia del portátil tenía los límites viejos de T3 mientras que el PLC ya tenía los nuevos, y la igualamos antes de seguir.
 
+## 7 de diciembre: protección de la bomba
+
+Añadimos un permisivo a la red de la bomba: `On_Bomba_M1` solo se activa con T1 a 20 cm o más, para que la bomba no aspire en seco cuando T2 y T3 se llevan casi toda el agua. Va en serie después de todas las órdenes de marcha, así que corta también el modo manual ([docs/04](04-logica-de-niveles.md#protección-de-la-bomba-nivel-de-t1)).
+
+El primer intento comparaba la entrada sin escalar `sensor_presion_pt01`, que está en cuentas del convertidor (0 a 27648) y no en cm. La comparación quedó con la medida escalada `"Sens_Analog_DB".PT01_OUT`. La variable `pt01_out` que se ve en el panel es del HMI: desde el PLC hay que leer la del bloque de datos.
+
 ## Lo que aprendimos
 
 1. **Caracterizar antes de controlar.** La curva de la bomba fijó los límites del PID y el rango de consigna.
 2. **Verificar cada actuador.** La polaridad de las válvulas explicaba casi todos los comportamientos «raros».
-3. **La seguridad va en el PLC.** Límites fijos, estado seguro al deshabilitar y una salida de alivio para la bomba.
+3. **La seguridad va en el PLC.** Límites fijos, estado seguro al deshabilitar, una salida de alivio para la bomba y un permisivo que no la deja marchar en seco.
 4. **Una sola copia del proyecto.** Comparar online/offline antes de cada carga evitó pisar cambios entre equipos.

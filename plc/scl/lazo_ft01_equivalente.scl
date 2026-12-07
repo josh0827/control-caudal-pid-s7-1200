@@ -77,15 +77,20 @@ END_IF;
 
 // V10 y V12 (desagües): sin rama del lazo; quedan abiertas.
 
-// Bomba: marcha en manual o por cualquier lazo, salvo paro de emergencia.
-"On_Bomba_M1" := NOT #Emergencia AND ((#Modo_manual AND #Bomba_hmi) OR #PID_Bomba);
+// Bomba: marcha en manual o por cualquier lazo, salvo paro de emergencia,
+// y solo con T1 a 20 cm o más (protección contra la marcha en seco).
+"On_Bomba_M1" := NOT #Emergencia
+                 AND ((#Modo_manual AND #Bomba_hmi) OR #PID_Bomba)
+                 AND "Sens_Analog_DB".PT01_OUT >= 20.0;
 
 // Consigna del variador: 0 a 60 Hz a la salida analógica %QW80.
 #Vel_norm := NORM_X(MIN := 0.0, VALUE := #Vel_variador_hmi, MAX := 60.0);
 "vel_variador" := SCALE_X(MIN := 0, VALUE := #Vel_norm, MAX := 27648);
 
 // ---------------------------------------------------------------------------
-// FB Sens_Analog · escalado de FT01
+// FB Sens_Analog · escalado de FT01 y PT01
 // ---------------------------------------------------------------------------
 #FT01_norm := NORM_X(MIN := 887, VALUE := "sensor_flujo_ft01", MAX := 27648);   // %IW64
 #FT01_OUT  := SCALE_X(MIN := 0.0, VALUE := #FT01_norm, MAX := 46.94);           // L/min
+#PT01_norm := NORM_X(MIN := 0, VALUE := "sensor_presion_pt01", MAX := 27648);   // %IW112
+#PT01_OUT  := SCALE_X(MIN := 0.0, VALUE := #PT01_norm, MAX := 330.0);           // nivel de T1, cm
